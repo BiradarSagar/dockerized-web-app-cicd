@@ -49,3 +49,16 @@ jobs:
       # Step 5: Build Docker image
       - name: Build Docker image
         run: docker build -t docker-cicd-app:${{ github.sha }} .
+
+      
+      # Step 6: Scan Docker image for vulnerabilities
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'docker-cicd-app:${{ github.sha }}'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+
