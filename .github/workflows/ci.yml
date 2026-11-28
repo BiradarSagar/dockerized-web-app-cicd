@@ -1,8 +1,6 @@
 
 name: Docker Application CI
 
-# Run workflow whenever code is pushed to main
-# Also run when a pull request targets main
 on:
   push:
     branches:
@@ -13,7 +11,7 @@ on:
 
 jobs:
   build:
-    name: Build Node.js Application and Docker Image
+    name: Test Application and Build Docker Image
     runs-on: ubuntu-latest
 
     steps:
@@ -21,16 +19,20 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # Step 2: Install Node.js
+      # Step 2: Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
 
-      # Step 3: Install application dependencies
+      # Step 3: Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # Step 4: Build Docker image
+      # Step 4: Run automated tests
+      - name: Run application tests
+        run: npm test
+
+      # Step 5: Build Docker image
       - name: Build Docker image
         run: docker build -t docker-cicd-app:${{ github.sha }} .
